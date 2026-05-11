@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoPulse AI – Smart Environmental Footprint Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a2e1a;
+    --moss: #2d4a2d;
+    --sage: #4a7c4a;
+    --fern: #6aab6a;
+    --mint: #a8d5a8;
+    --dew: #d4edd4;
+    --cream: #f5f0e8;
+    --amber: #c8a45a;
+    --clay: #8b5e3c;
+    --sky: #7bbfcf;
+    --coal: #0d1a0d;
+    --leaf: #5a9e5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--coal);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(13,26,13,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(106,171,106,0.15);
+  }
+  .nav-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--fern);
+    letter-spacing: -0.03em;
+  }
+  .nav-logo span { color: var(--mint); font-style: italic; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--mint); text-decoration: none;
+    font-size: 0.9rem; font-weight: 500;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--cream); }
+  .nav-cta {
+    background: var(--fern); color: var(--coal);
+    padding: 0.6rem 1.6rem; border-radius: 50px;
+    font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; border: none; transition: all 0.3s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-cta:hover { background: var(--mint); transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    padding: 8rem 4rem 4rem;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 60% 50%, rgba(45,74,45,0.6) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, rgba(106,171,106,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 20%, rgba(90,158,90,0.1) 0%, transparent 60%);
+  }
+  .hero-orb {
+    position: absolute; border-radius: 50%;
+    animation: pulse 6s ease-in-out infinite;
+  }
+  .hero-orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(106,171,106,0.12) 0%, transparent 70%);
+    right: -100px; top: 50%; transform: translateY(-50%);
+    animation-delay: 0s;
+  }
+  .hero-orb-2 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(168,213,168,0.08) 0%, transparent 70%);
+    left: 200px; bottom: 100px;
+    animation-delay: -3s;
+  }
+  @keyframes pulse {
+    0%,100% { transform: translateY(-50%) scale(1); opacity: 1; }
+    50% { transform: translateY(-50%) scale(1.1); opacity: 0.7; }
+  }
+  .hero-content { position: relative; max-width: 700px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(106,171,106,0.15); border: 1px solid rgba(106,171,106,0.3);
+    padding: 0.4rem 1rem; border-radius: 50px; margin-bottom: 2rem;
+    font-size: 0.8rem; font-weight: 500; color: var(--fern);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-badge::before { content: '●'; font-size: 0.5rem; color: var(--fern); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 700; line-height: 1.05;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero h1 em { font-style: italic; color: var(--fern); }
+  .hero p {
+    margin-top: 1.5rem; font-size: 1.15rem;
+    color: var(--mint); line-height: 1.7; max-width: 560px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-actions {
+    margin-top: 2.5rem; display: flex; gap: 1rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--fern); color: var(--coal);
+    padding: 0.9rem 2.2rem; border-radius: 50px;
+    font-weight: 700; font-size: 1rem; border: none;
+    cursor: pointer; transition: all 0.3s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary:hover { background: var(--mint); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(106,171,106,0.3); }
+  .btn-secondary {
+    background: transparent; color: var(--mint);
+    padding: 0.9rem 2.2rem; border-radius: 50px;
+    font-weight: 600; font-size: 1rem;
+    border: 1px solid rgba(168,213,168,0.3);
+    cursor: pointer; transition: all 0.3s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-secondary:hover { border-color: var(--mint); background: rgba(168,213,168,0.05); }
+
+  .hero-stats {
+    position: absolute; right: 4rem; top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 1.5rem;
+    animation: fadeLeft 1s 0.4s ease both;
+  }
+  .stat-card {
+    background: rgba(45,74,45,0.4); border: 1px solid rgba(106,171,106,0.2);
+    backdrop-filter: blur(20px); border-radius: 16px;
+    padding: 1.5rem 2rem; text-align: center; min-width: 160px;
+  }
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.2rem; font-weight: 700; color: var(--fern);
+  }
+  .stat-label { font-size: 0.8rem; color: var(--mint); margin-top: 0.2rem; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(40px) translateY(-50%); }
+    to { opacity: 1; transform: translateX(0) translateY(-50%); }
+  }
+
+  /* ── SECTION COMMONS ── */
+  section { padding: 6rem 4rem; }
+  .section-label {
+    display: inline-block;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--fern); margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.02em; color: var(--cream);
+  }
+  .section-title em { font-style: italic; color: var(--fern); }
+  .section-sub { color: var(--mint); font-size: 1.05rem; line-height: 1.7; margin-top: 1rem; max-width: 560px; }
+
+  /* ── TRACKER ── */
+  #tracker { background: var(--forest); }
+  .tracker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 4rem; }
+  .tracker-form { display: flex; flex-direction: column; gap: 1.5rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  .form-group label {
+    font-size: 0.85rem; font-weight: 600;
+    color: var(--mint); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .form-group .form-icon-wrap {
+    position: relative;
+  }
+  .form-group .form-icon {
+    position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+    font-size: 1.1rem; pointer-events: none;
+  }
+  .form-group input, .form-group select {
+    background: rgba(45,74,45,0.3); border: 1px solid rgba(106,171,106,0.2);
+    color: var(--cream); border-radius: 12px;
+    padding: 0.9rem 1rem 0.9rem 2.8rem;
+    font-size: 1rem; font-family: 'DM Sans', sans-serif;
+    transition: all 0.3s; width: 100%;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none; border-color: var(--fern);
+    background: rgba(45,74,45,0.5);
+    box-shadow: 0 0 0 3px rgba(106,171,106,0.1);
+  }
+  .form-group select option { background: var(--forest); }
+  .form-group input::placeholder { color: rgba(168,213,168,0.4); }
+  .calc-btn {
+    background: linear-gradient(135deg, var(--fern), var(--leaf));
+    color: var(--coal); padding: 1rem; border-radius: 12px;
+    font-weight: 700; font-size: 1rem; border: none;
+    cursor: pointer; transition: all 0.3s;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 0.5rem;
+  }
+  .calc-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(106,171,106,0.3); }
+
+  /* Results Panel */
+  .results-panel {
+    background: rgba(45,74,45,0.25); border: 1px solid rgba(106,171,106,0.15);
+    border-radius: 20px; padding: 2rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+  .results-header {
+    font-family: 'Fraunces', serif; font-size: 1.3rem;
+    color: var(--mint); font-weight: 600;
+  }
+  .metric-row { display: flex; flex-direction: column; gap: 0.5rem; }
+  .metric-label-row {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .metric-name { font-size: 0.85rem; color: var(--mint); font-weight: 500; }
+  .metric-value { font-size: 0.85rem; font-weight: 700; color: var(--fern); }
+  .metric-bar {
+    height: 8px; background: rgba(106,171,106,0.15);
+    border-radius: 50px; overflow: hidden;
+  }
+  .metric-fill {
+    height: 100%; border-radius: 50px;
+    background: linear-gradient(90deg, var(--sage), var(--fern));
+    transition: width 1s ease;
+  }
+  .metric-fill.water { background: linear-gradient(90deg, var(--sky), #4a9fbf); }
+  .metric-fill.waste { background: linear-gradient(90deg, var(--amber), #d4874a); }
+
+  .eco-score-display {
+    text-align: center; padding: 1.5rem;
+    background: rgba(106,171,106,0.1); border-radius: 16px;
+    border: 1px solid rgba(106,171,106,0.2);
+  }
+  .eco-score-num {
+    font-family: 'Fraunces', serif;
+    font-size: 4rem; font-weight: 700; color: var(--fern);
+    line-height: 1;
+  }
+  .eco-score-label { color: var(--mint); font-size: 0.85rem; margin-top: 0.3rem; }
+  .eco-score-level {
+    display: inline-block; margin-top: 0.8rem;
+    background: rgba(106,171,106,0.2); border: 1px solid rgba(106,171,106,0.3);
+    padding: 0.3rem 1rem; border-radius: 50px;
+    font-size: 0.8rem; font-weight: 600; color: var(--fern);
+    letter-spacing: 0.06em;
+  }
+
+  .suggestions-box {
+    background: rgba(13,26,13,0.5); border-radius: 12px; padding: 1.2rem;
+  }
+  .suggestions-title {
+    font-size: 0.8rem; font-weight: 700;
+    color: var(--mint); letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 0.8rem;
+  }
+  .suggestion-item {
+    display: flex; align-items: flex-start; gap: 0.6rem;
+    font-size: 0.88rem; color: var(--dew); padding: 0.4rem 0;
+    border-bottom: 1px solid rgba(106,171,106,0.1);
+  }
+  .suggestion-item:last-child { border-bottom: none; }
+  .suggestion-icon { color: var(--fern); flex-shrink: 0; margin-top: 2px; }
+
+  /* ── GAMIFICATION ── */
+  #gamification { background: var(--coal); }
+  .game-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; margin-top: 4rem; }
+  .game-card {
+    background: rgba(45,74,45,0.2); border: 1px solid rgba(106,171,106,0.12);
+    border-radius: 20px; padding: 2rem; transition: all 0.4s;
+    position: relative; overflow: hidden;
+  }
+  .game-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--sage), var(--fern));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .game-card:hover { transform: translateY(-4px); border-color: rgba(106,171,106,0.3); }
+  .game-card:hover::before { transform: scaleX(1); }
+  .game-icon {
+    font-size: 2.5rem; margin-bottom: 1rem;
+    display: block;
+  }
+  .game-card h3 {
+    font-family: 'Fraunces', serif; font-size: 1.3rem;
+    font-weight: 600; color: var(--cream); margin-bottom: 0.6rem;
+  }
+  .game-card p { font-size: 0.9rem; color: var(--mint); line-height: 1.6; }
+
+  /* Daily Challenges */
+  .challenges-section { margin-top: 4rem; }
+  .challenges-title {
+    font-family: 'Fraunces', serif; font-size: 1.8rem;
+    color: var(--cream); margin-bottom: 2rem;
+  }
+  .challenges-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.2rem; }
+  .challenge-card {
+    background: rgba(45,74,45,0.25); border: 1px solid rgba(106,171,106,0.15);
+    border-radius: 16px; padding: 1.5rem;
+    display: flex; align-items: center; gap: 1.2rem;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .challenge-card:hover { border-color: var(--fern); background: rgba(45,74,45,0.4); }
+  .challenge-card.completed { border-color: var(--fern); background: rgba(106,171,106,0.1); }
+  .challenge-check {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid rgba(106,171,106,0.3);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.3s; font-size: 1rem;
+    background: transparent;
+  }
+  .challenge-card.completed .challenge-check {
+    background: var(--fern); border-color: var(--fern);
+  }
+  .challenge-info h4 { color: var(--cream); font-size: 0.95rem; font-weight: 600; }
+  .challenge-info p { color: var(--mint); font-size: 0.8rem; margin-top: 0.2rem; }
+  .challenge-points {
+    margin-left: auto; color: var(--amber);
+    font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ── LEADERBOARD ── */
+  #leaderboard { background: var(--forest); }
+  .leaderboard-container { margin-top: 4rem; display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; }
+  .lb-table { display: flex; flex-direction: column; gap: 0.8rem; }
+  .lb-row {
+    display: flex; align-items: center; gap: 1.2rem;
+    background: rgba(45,74,45,0.25); border: 1px solid rgba(106,171,106,0.1);
+    border-radius: 14px; padding: 1rem 1.5rem; transition: all 0.3s;
+  }
+  .lb-row.top-1 { background: rgba(200,164,90,0.1); border-color: rgba(200,164,90,0.3); }
+  .lb-row.top-2 { background: rgba(168,213,168,0.08); border-color: rgba(168,213,168,0.2); }
+  .lb-row.top-3 { background: rgba(139,94,60,0.08); border-color: rgba(139,94,60,0.2); }
+  .lb-row:hover { transform: translateX(4px); border-color: rgba(106,171,106,0.3); }
+  .lb-rank {
+    font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 700;
+    min-width: 30px; text-align: center;
+  }
+  .lb-row.top-1 .lb-rank { color: var(--amber); }
+  .lb-row.top-2 .lb-rank { color: var(--mint); }
+  .lb-row.top-3 .lb-rank { color: var(--clay); }
+  .lb-row:not(.top-1):not(.top-2):not(.top-3) .lb-rank { color: var(--sage); }
+  .lb-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+    background: rgba(106,171,106,0.2);
+  }
+  .lb-name { font-weight: 600; color: var(--cream); font-size: 0.95rem; }
+  .lb-level { font-size: 0.78rem; color: var(--mint); margin-top: 0.1rem; }
+  .lb-score {
+    margin-left: auto; font-family: 'Fraunces', serif;
+    font-size: 1.4rem; font-weight: 700; color: var(--fern);
+  }
+  .lb-badge { font-size: 1rem; }
+
+  .my-rank-card {
+    background: rgba(106,171,106,0.1); border: 1px solid rgba(106,171,106,0.25);
+    border-radius: 20px; padding: 2rem; text-align: center;
+    position: sticky; top: 8rem;
+  }
+  .my-rank-card h3 {
+    font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--mint);
+    margin-bottom: 1.5rem;
+  }
+  .my-rank-num {
+    font-family: 'Fraunces', serif; font-size: 5rem; font-weight: 700;
+    color: var(--fern); line-height: 1;
+  }
+  .my-rank-label { color: var(--mint); font-size: 0.85rem; margin-top: 0.3rem; }
+  .progress-levels { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.8rem; }
+  .level-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.7rem 1rem; border-radius: 10px;
+    font-size: 0.85rem; transition: all 0.3s;
+  }
+  .level-item.active { background: rgba(106,171,106,0.2); color: var(--fern); font-weight: 600; }
+  .level-item:not(.active) { color: rgba(168,213,168,0.5); }
+  .level-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  /* ── REWARDS ── */
+  #rewards { background: var(--coal); }
+  .rewards-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; margin-top: 4rem; }
+  .reward-card {
+    background: rgba(45,74,45,0.2); border: 1px solid rgba(106,171,106,0.12);
+    border-radius: 20px; padding: 2rem; text-align: center; transition: all 0.4s;
+    cursor: pointer;
+  }
+  .reward-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.3); border-color: rgba(106,171,106,0.3); }
+  .reward-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+  .reward-card h3 {
+    font-family: 'Fraunces', serif; font-size: 1.15rem;
+    color: var(--cream); margin-bottom: 0.5rem;
+  }
+  .reward-card p { font-size: 0.88rem; color: var(--mint); line-height: 1.5; }
+  .reward-cost {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    margin-top: 1rem; padding: 0.4rem 1rem; border-radius: 50px;
+    background: rgba(200,164,90,0.15); border: 1px solid rgba(200,164,90,0.3);
+    font-size: 0.85rem; font-weight: 700; color: var(--amber);
+  }
+
+  /* ── SDG SECTION ── */
+  #impact { background: var(--forest); }
+  .sdg-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; margin-top: 4rem; }
+  .sdg-card {
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    background: rgba(13,26,13,0.4); border: 1px solid rgba(106,171,106,0.1);
+    border-radius: 16px; padding: 1.5rem; transition: all 0.3s;
+  }
+  .sdg-card:hover { border-color: rgba(106,171,106,0.3); background: rgba(45,74,45,0.2); }
+  .sdg-num {
+    font-family: 'Fraunces', serif; font-size: 2.5rem; font-weight: 700;
+    color: var(--fern); line-height: 1; flex-shrink: 0;
+  }
+  .sdg-card h3 { font-size: 1rem; color: var(--cream); font-weight: 600; margin-bottom: 0.4rem; }
+  .sdg-card p { font-size: 0.88rem; color: var(--mint); line-height: 1.6; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--coal); border-top: 1px solid rgba(106,171,106,0.1);
+    padding: 3rem 4rem; text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 700;
+    color: var(--fern); margin-bottom: 0.8rem;
+  }
+  .footer-tagline { color: var(--mint); font-size: 0.9rem; margin-bottom: 2rem; }
+  .footer-info { color: rgba(168,213,168,0.4); font-size: 0.8rem; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--forest); border: 1px solid rgba(106,171,106,0.25);
+    border-radius: 24px; padding: 2.5rem; max-width: 460px; width: 90%;
+    animation: scaleIn 0.3s ease;
+  }
+  @keyframes scaleIn {
+    from { opacity:0; transform: scale(0.9); }
+    to { opacity:1; transform: scale(1); }
+  }
+  .modal h2 {
+    font-family: 'Fraunces', serif; font-size: 2rem;
+    color: var(--cream); margin-bottom: 0.5rem;
+  }
+  .modal p { color: var(--mint); font-size: 0.95rem; line-height: 1.6; }
+  .modal-close {
+    float: right; background: none; border: none;
+    color: var(--mint); font-size: 1.5rem; cursor: pointer;
+    margin-top: -0.5rem;
+  }
+  .modal-actions { margin-top: 2rem; display: flex; gap: 1rem; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--coal); }
+  ::-webkit-scrollbar-thumb { background: var(--sage); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .tracker-grid, .leaderboard-container { grid-template-columns: 1fr; }
+    .hero-stats { position: static; transform: none; flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 3rem; }
+    .hero { flex-direction: column; }
+    @keyframes fadeLeft {
+      from { opacity:0; transform: translateX(0) translateY(0); }
+      to { opacity:1; transform: translateX(0) translateY(0); }
+    }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 6rem 1.5rem 4rem; }
+    .game-grid, .rewards-grid { grid-template-columns: 1fr; }
+    .sdg-grid, .challenges-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Animation for elements entering view */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Eco<span>Pulse</span> AI</div>
+  <ul class="nav-links">
+    <li><a href="#tracker">Track</a></li>
+    <li><a href="#gamification">Challenges</a></li>
+    <li><a href="#leaderboard">Leaderboard</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#impact">Impact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openModal()">Get Started</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🌍 AI-Powered Sustainability Platform</div>
+    <h1>Track Your <em>Environmental</em> Footprint, Change Your World</h1>
+    <p>EcoPulse AI combines artificial intelligence, real-time tracking, and gamification to help you understand and reduce your ecological impact — one daily action at a time.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('tracker').scrollIntoView({behavior:'smooth'})">Calculate My Footprint</button>
+      <button class="btn-secondary" onclick="document.getElementById('gamification').scrollIntoView({behavior:'smooth'})">View Challenges</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-num" id="counter1">0</div>
+      <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="counter2">0</div>
+      <div class="stat-label">kg CO₂ Saved</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="counter3">0</div>
+      <div class="stat-label">Challenges Done</div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACKER -->
+<section id="tracker">
+  <div class="section-label">Step 1 — Daily Activity Log</div>
+  <h2 class="section-title">Log Your Activities &<br><em>Get Instant AI Insights</em></h2>
+  <p class="section-sub">Enter your daily habits below and our AI engine will calculate your environmental impact and provide personalized recommendations.</p>
+
+  <div class="tracker-grid">
+    <div class="tracker-form">
+      <div class="form-group">
+        <label>Electricity Usage (kWh/day)</label>
+        <div class="form-icon-wrap">
+          <span class="form-icon">⚡</span>
+          <input type="number" id="electricity" placeholder="e.g. 5" min="0" max="100">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Transportation Mode</label>
+        <div class="form-icon-wrap">
+          <span class="form-icon">🚗</span>
+          <select id="transport">
+            <option value="">Select transport type</option>
+            <option value="walk">Walk / Cycle</option>
+            <option value="public">Public Transport</option>
+            <option value="car">Private Car</option>
+            <option value="flight">Flight</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Distance Traveled (km/day)</label>
+        <div class="form-icon-wrap">
+          <span class="form-icon">📍</span>
+          <input type="number" id="distance" placeholder="e.g. 20" min="0" max="1000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Water Usage (liters/day)</label>
+        <div class="form-icon-wrap">
+          <span class="form-icon">💧</span>
+          <input type="number" id="water" placeholder="e.g. 150" min="0" max="1000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Plastic Items Used</label>
+        <div class="form-icon-wrap">
+          <span class="form-icon">♻️</span>
+          <input type="number" id="plastic" placeholder="e.g. 3" min="0" max="100">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Food Habit</label>
+        <div class="form-icon-wrap">
+          <span class="form-icon">🥗</span>
+          <select id="food">
+            <option value="">Select food type</option>
+            <option value="vegan">Vegan / Plant-based</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="mixed">Mixed (some meat)</option>
+            <option value="heavy">Heavy Meat Eater</option>
+          </select>
+        </div>
+      </div>
+      <button class="calc-btn" onclick="calculateFootprint()">🌿 Calculate My Footprint</button>
+    </div>
+
+    <div class="results-panel" id="resultsPanel">
+      <div class="results-header">Your Environmental Impact</div>
+
+      <div class="eco-score-display">
+        <div class="eco-score-num" id="ecoScoreNum">—</div>
+        <div class="eco-score-label">Eco Score (out of 100)</div>
+        <div class="eco-score-level" id="ecoLevel">Fill the form to start</div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-label-row">
+          <span class="metric-name">🌫️ Carbon Footprint</span>
+          <span class="metric-value" id="carbonVal">— kg CO₂</span>
+        </div>
+        <div class="metric-bar"><div class="metric-fill" id="carbonBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-label-row">
+          <span class="metric-name">💧 Water Footprint</span>
+          <span class="metric-value" id="waterVal">— liters</span>
+        </div>
+        <div class="metric-bar"><div class="metric-fill water" id="waterBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-label-row">
+          <span class="metric-name">🗑️ Waste Impact</span>
+          <span class="metric-value" id="wasteVal">— items</span>
+        </div>
+        <div class="metric-bar"><div class="metric-fill waste" id="wasteBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="suggestions-box" id="suggestionsBox">
+        <div class="suggestions-title">💡 AI Recommendations</div>
+        <div id="suggestionsList">
+          <div class="suggestion-item">
+            <span class="suggestion-icon">→</span>
+            <span>Complete the form above to receive personalized eco suggestions from our AI engine.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMIFICATION -->
+<section id="gamification">
+  <div class="section-label">Play to Save the Planet</div>
+  <h2 class="section-title"><em>Gamified</em> Sustainability<br>That Actually Works</h2>
+  <p class="section-sub">Earn EcoPoints, climb through levels, and compete with your community to build lasting green habits.</p>
+
+  <div class="game-grid reveal">
+    <div class="game-card">
+      <span class="game-icon">🌟</span>
+      <h3>Dynamic Eco Score</h3>
+      <p>Your personal sustainability score updates in real-time as you log activities. Track progress from Beginner to Earth Guardian as you make greener choices.</p>
+    </div>
+    <div class="game-card">
+      <span class="game-icon">🏆</span>
+      <h3>Community Leaderboards</h3>
+      <p>Compete with friends, classmates, and your city. See where you rank and get inspired by top performers in your community.</p>
+    </div>
+    <div class="game-card">
+      <span class="game-icon">🎯</span>
+      <h3>Daily Missions</h3>
+      <p>Fresh challenges every day designed to push your sustainability habits. Complete missions to earn EcoPoints and exclusive badges.</p>
+    </div>
+  </div>
+
+  <div class="challenges-section reveal">
+    <h3 class="challenges-title">Today's Challenges</h3>
+    <div class="challenges-grid" id="challengesGrid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard">
+  <div class="section-label">Community Rankings</div>
+  <h2 class="section-title">Who's Leading the<br><em>Green Revolution?</em></h2>
+  <p class="section-sub">See how you stack up against eco-warriors in your campus and city. Rise through the ranks and inspire others.</p>
+
+  <div class="leaderboard-container">
+    <div class="lb-table" id="leaderboardTable"><!-- filled by JS --></div>
+    <div class="my-rank-card">
+      <h3>Your Current Rank</h3>
+      <div class="my-rank-num">#14</div>
+      <div class="my-rank-label">in Your Campus</div>
+      <div class="progress-levels">
+        <div class="level-item">
+          <div class="level-dot"></div> Beginner
+        </div>
+        <div class="level-item active">
+          <div class="level-dot"></div> Eco Learner ← You
+        </div>
+        <div class="level-item">
+          <div class="level-dot"></div> Climate Hero
+        </div>
+        <div class="level-item">
+          <div class="level-dot"></div> Earth Guardian
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REWARDS -->
+<section id="rewards">
+  <div class="section-label">Earn & Redeem</div>
+  <h2 class="section-title">Turn Green Actions into<br><em>Real Rewards</em></h2>
+  <p class="section-sub">Earn EcoPoints for every sustainable action you take and redeem them for meaningful real-world rewards.</p>
+
+  <div class="rewards-grid reveal">
+    <div class="reward-card">
+      <span class="reward-icon">🎓</span>
+      <h3>Digital Certificate</h3>
+      <p>Earn an official certificate of sustainability achievement to showcase on LinkedIn and resumes.</p>
+      <div class="reward-cost">🌿 500 EcoPoints</div>
+    </div>
+    <div class="reward-card">
+      <span class="reward-icon">🌳</span>
+      <h3>Plant a Tree</h3>
+      <p>Convert your points into a real tree plantation credit. Watch your tree grow on our live map.</p>
+      <div class="reward-cost">🌿 300 EcoPoints</div>
+    </div>
+    <div class="reward-card">
+      <span class="reward-icon">🛍️</span>
+      <h3>Eco-Brand Discounts</h3>
+      <p>Exclusive discounts from top eco-friendly brands on sustainable products, clothing, and more.</p>
+      <div class="reward-cost">🌿 200 EcoPoints</div>
+    </div>
+    <div class="reward-card">
+      <span class="reward-icon">🏅</span>
+      <h3>Campus Recognition</h3>
+      <p>Get featured on the campus sustainability board and receive official recognition from faculty.</p>
+      <div class="reward-cost">🌿 750 EcoPoints</div>
+    </div>
+    <div class="reward-card">
+      <span class="reward-icon">⭐</span>
+      <h3>Sustainability Badge</h3>
+      <p>Collect rare digital badges for special milestones and display them on your EcoPulse profile.</p>
+      <div class="reward-cost">🌿 100 EcoPoints</div>
+    </div>
+    <div class="reward-card">
+      <span class="reward-icon">🎁</span>
+      <h3>Mystery Eco Box</h3>
+      <p>A curated box of sustainable products shipped to your door. Every box is a surprise!</p>
+      <div class="reward-cost">🌿 1000 EcoPoints</div>
+    </div>
+  </div>
+</section>
+
+<!-- SDG IMPACT -->
+<section id="impact">
+  <div class="section-label">Global Alignment</div>
+  <h2 class="section-title">Supporting the UN<br><em>Sustainable Development Goals</em></h2>
+  <p class="section-sub">EcoPulse AI is built to directly advance four major SDGs, creating measurable impact at individual and community scale.</p>
+
+  <div class="sdg-grid reveal">
+    <div class="sdg-card">
+      <div class="sdg-num">13</div>
+      <div>
+        <h3>Climate Action</h3>
+        <p>Reduces carbon emissions by increasing awareness and encouraging environmentally responsible behavior through AI-powered insights.</p>
+      </div>
+    </div>
+    <div class="sdg-card">
+      <div class="sdg-num">12</div>
+      <div>
+        <h3>Responsible Consumption</h3>
+        <p>Promotes mindful usage of electricity, water, food, and plastic — turning daily habits into sustainable choices through gamification.</p>
+      </div>
+    </div>
+    <div class="sdg-card">
+      <div class="sdg-num">6</div>
+      <div>
+        <h3>Clean Water</h3>
+        <p>Encourages water conservation in daily life through real-time footprint tracking and personalized water-saving challenges.</p>
+      </div>
+    </div>
+    <div class="sdg-card">
+      <div class="sdg-num">11</div>
+      <div>
+        <h3>Sustainable Cities</h3>
+        <p>Builds eco-friendly communities through collective awareness, city-wide leaderboards, and future government dashboard integrations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">EcoPulse AI</div>
+  <div class="footer-tagline">Smart Environmental Footprint Tracking System</div>
+  <div class="footer-info">
+    Created by Krishna Kumar Jha · Class SY-14, Roll No. 36<br>
+    A project powered by AI, driven by purpose — for a greener tomorrow.
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>Join EcoPulse AI 🌿</h2>
+    <p style="margin-bottom:1.5rem">Start tracking your environmental footprint today and join thousands building a greener future.</p>
+    <div class="form-group">
+      <label>Your Name</label>
+      <div class="form-icon-wrap">
+        <span class="form-icon">👤</span>
+        <input type="text" placeholder="e.g. Krishna Kumar" id="signupName">
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label>Email Address</label>
+      <div class="form-icon-wrap">
+        <span class="form-icon">✉️</span>
+        <input type="email" placeholder="you@example.com" id="signupEmail">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="signup()" style="flex:1">🌱 Create Account</button>
+      <button class="btn-secondary" onclick="closeModal()">Maybe Later</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── COUNTER ANIMATION ──
+function animateCounter(el, target, suffix = '') {
+  let start = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    start += step;
+    if (start >= target) { start = target; clearInterval(timer); }
+    el.textContent = Math.floor(start).toLocaleString() + suffix;
+  }, 25);
+}
+setTimeout(() => {
+  animateCounter(document.getElementById('counter1'), 4820);
+  animateCounter(document.getElementById('counter2'), 12450);
+  animateCounter(document.getElementById('counter3'), 31200);
+}, 500);
+
+// ── FOOTPRINT CALCULATOR ──
+function calculateFootprint() {
+  const elec = parseFloat(document.getElementById('electricity').value) || 0;
+  const transport = document.getElementById('transport').value;
+  const dist = parseFloat(document.getElementById('distance').value) || 0;
+  const water = parseFloat(document.getElementById('water').value) || 0;
+  const plastic = parseFloat(document.getElementById('plastic').value) || 0;
+  const food = document.getElementById('food').value;
+
+  // Carbon from electricity (kg CO2 per kWh India avg ~0.82)
+  const elecCarbon = elec * 0.82;
+
+  // Carbon from transport (kg CO2 per km)
+  const transportFactor = { walk: 0, public: 0.089, car: 0.21, flight: 0.255 };
+  const transportCarbon = dist * (transportFactor[transport] || 0.089);
+
+  // Carbon from food
+  const foodFactor = { vegan: 1.5, vegetarian: 2.5, mixed: 5.5, heavy: 9.0 };
+  const foodCarbon = foodFactor[food] || 3;
+
+  const totalCarbon = +(elecCarbon + transportCarbon + foodCarbon).toFixed(2);
+
+  // Water footprint (liters/day with food water cost)
+  const foodWater = { vegan: 1100, vegetarian: 1500, mixed: 2800, heavy: 4000 };
+  const totalWater = water + (foodWater[food] || 1500);
+
+  // Waste impact
+  const totalWaste = plastic;
+
+  // Eco Score (inverse of impact, 0-100)
+  const carbonScore = Math.max(0, 100 - (totalCarbon / 20) * 100);
+  const waterScore = Math.max(0, 100 - (totalWater / 5000) * 100);
+  const wasteScore = Math.max(0, 100 - plastic * 10);
+  const ecoScore = Math.round((carbonScore + waterScore + wasteScore) / 3);
+
+  // Determine level
+  let level, levelEmoji;
+  if (ecoScore >= 75) { level = 'Earth Guardian'; levelEmoji = '🌍'; }
+  else if (ecoScore >= 55) { level = 'Climate Hero'; levelEmoji = '🌿'; }
+  else if (ecoScore >= 35) { level = 'Eco Learner'; levelEmoji = '🌱'; }
+  else { level = 'Beginner'; levelEmoji = '🌾'; }
+
+  // Update UI
+  document.getElementById('ecoScoreNum').textContent = ecoScore;
+  document.getElementById('ecoLevel').textContent = levelEmoji + ' ' + level;
+  document.getElementById('carbonVal').textContent = totalCarbon + ' kg CO₂';
+  document.getElementById('waterVal').textContent = totalWater.toLocaleString() + ' L';
+  document.getElementById('wasteVal').textContent = plastic + ' items';
+
+  // Bars
+  setTimeout(() => {
+    document.getElementById('carbonBar').style.width = Math.min(100, (totalCarbon / 20) * 100) + '%';
+    document.getElementById('waterBar').style.width = Math.min(100, (totalWater / 5000) * 100) + '%';
+    document.getElementById('wasteBar').style.width = Math.min(100, plastic * 10) + '%';
+  }, 100);
+
+  // Suggestions
+  const suggestions = [];
+  if (elec > 8) suggestions.push({ icon: '⚡', text: 'Switch to LED bulbs and unplug devices when not in use. Could reduce your electricity by 30%.' });
+  if (transport === 'car' && dist > 10) suggestions.push({ icon: '🚌', text: 'Try public transport or carpooling for your ' + dist + 'km commute to cut transport emissions by ~60%.' });
+  if (transport === 'flight') suggestions.push({ icon: '✈️', text: 'Consider trains for distances under 500km — rail travel emits ~80% less CO₂ than flying.' });
+  if (water > 200) suggestions.push({ icon: '💧', text: 'Take shorter showers and fix any leaks. Reducing usage to 150L/day saves ~' + (water - 150) + 'L daily.' });
+  if (plastic > 3) suggestions.push({ icon: '♻️', text: 'Switch to a reusable water bottle and bag. Eliminating ' + plastic + ' single-use plastics today makes a huge difference.' });
+  if (food === 'heavy') suggestions.push({ icon: '🥗', text: 'Trying 2-3 plant-based meals a week can cut your food carbon footprint by up to 30%.' });
+  if (suggestions.length === 0) suggestions.push({ icon: '🌟', text: 'Excellent habits! You\'re already making a great impact. Keep inspiring others!' });
+
+  const list = document.getElementById('suggestionsList');
+  list.innerHTML = suggestions.map(s =>
+    `<div class="suggestion-item"><span class="suggestion-icon">${s.icon}</span><span>${s.text}</span></div>`
+  ).join('');
+}
+
+// ── CHALLENGES ──
+const challenges = [
+  { icon: '🛍️', name: 'No Plastic Day', desc: 'Use zero single-use plastic today', pts: '+50 pts', id: 'c1' },
+  { icon: '🚌', name: 'Public Transport Day', desc: 'Use only public transport or walk', pts: '+40 pts', id: 'c2' },
+  { icon: '💡', name: 'Electricity Saving', desc: 'Use under 3 kWh of electricity', pts: '+35 pts', id: 'c3' },
+  { icon: '🚿', name: 'Water Conservation', desc: 'Keep water usage below 100L', pts: '+45 pts', id: 'c4' },
+  { icon: '🥗', name: 'Plant-Based Meal', desc: 'Eat entirely plant-based today', pts: '+30 pts', id: 'c5' },
+  { icon: '🌳', name: 'Nature Walk', desc: 'Spend 30 mins in a green space', pts: '+20 pts', id: 'c6' },
+];
+const completed = new Set();
+const grid = document.getElementById('challengesGrid');
+grid.innerHTML = challenges.map(c => `
+  <div class="challenge-card" id="${c.id}" onclick="toggleChallenge('${c.id}')">
+    <div class="challenge-check" id="check-${c.id}">
+      <span style="display:none;color:white;font-weight:bold;">✓</span>
+    </div>
+    <div class="challenge-info">
+      <h4>${c.icon} ${c.name}</h4>
+      <p>${c.desc}</p>
+    </div>
+    <div class="challenge-points">${c.pts}</div>
+  </div>
+`).join('');
+
+function toggleChallenge(id) {
+  const card = document.getElementById(id);
+  const check = document.getElementById('check-' + id);
+  if (completed.has(id)) {
+    completed.delete(id);
+    card.classList.remove('completed');
+    check.querySelector('span').style.display = 'none';
+  } else {
+    completed.add(id);
+    card.classList.add('completed');
+    check.querySelector('span').style.display = 'block';
+  }
+}
+
+// ── LEADERBOARD ──
+const lbData = [
+  { rank: 1, emoji: '🦁', name: 'Priya Sharma', level: 'Earth Guardian', score: 9820, badge: '🥇' },
+  { rank: 2, emoji: '🐉', name: 'Arjun Mehta', level: 'Earth Guardian', score: 9210, badge: '🥈' },
+  { rank: 3, emoji: '🦊', name: 'Sneha Patel', level: 'Climate Hero', score: 8740, badge: '🥉' },
+  { rank: 4, emoji: '🦅', name: 'Rahul Verma', level: 'Climate Hero', score: 7980, badge: '' },
+  { rank: 5, emoji: '🌺', name: 'Ananya Joshi', level: 'Climate Hero', score: 7340, badge: '' },
+  { rank: 6, emoji: '🐻', name: 'Dev Nair', level: 'Eco Learner', score: 6120, badge: '' },
+  { rank: 7, emoji: '🌻', name: 'Kavya Rao', level: 'Eco Learner', score: 5890, badge: '' },
+];
+document.getElementById('leaderboardTable').innerHTML = lbData.map(u => `
+  <div class="lb-row ${u.rank === 1 ? 'top-1' : u.rank === 2 ? 'top-2' : u.rank === 3 ? 'top-3' : ''}">
+    <div class="lb-rank">${u.rank}</div>
+    <div class="lb-avatar">${u.emoji}</div>
+    <div>
+      <div class="lb-name">${u.name} ${u.badge}</div>
+      <div class="lb-level">${u.level}</div>
+    </div>
+    <div class="lb-score">${u.score.toLocaleString()}</div>
+  </div>
+`).join('');
+
+// ── MODAL ──
+function openModal() { document.getElementById('modalOverlay').classList.add('active'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+function closeModalOutside(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+function signup() {
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  if (!name || !email) { alert('Please enter your name and email.'); return; }
+  closeModal();
+  setTimeout(() => alert('🌿 Welcome to EcoPulse AI, ' + name + '! Start tracking your footprint and earn your first EcoPoints.'), 300);
+}
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
